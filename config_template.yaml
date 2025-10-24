@@ -1,0 +1,135 @@
+# Snowflake to Databricks Loader - Configuration Template
+# Copy this file and update with your values
+
+snowflake:
+  # Snowflake account identifier (format: account.region or account.region.cloud)
+  # Example: xy12345.us-east-1 or xy12345.us-east-1.aws
+  account: "your_account.region"
+
+  # Snowflake user credentials
+  user: "your_username"
+
+  # Snowflake warehouse for query execution
+  warehouse: "COMPUTE_WH"
+
+  # Source database to scan for tables
+  database: "PRODUCTION_DB"
+
+  # Source schema to scan for tables
+  schema: "PUBLIC"
+
+  # Snowflake role (optional, defaults to user's default role)
+  role: "DATA_LOADER"
+
+  # PAT token - NEVER commit this in plain text!
+  # Use Databricks secrets: dbutils.secrets.get("snowflake", "pat_token")
+  pat_token: "STORE_IN_SECRETS"
+
+databricks:
+  # Unity Catalog configuration
+  catalog:
+    # Target catalog name (will be created if doesn't exist)
+    name: "snowflake_data"
+
+    # Target schema name (will be created if doesn't exist)
+    schema: "imported_tables"
+
+  # Cluster configuration (for reference)
+  cluster:
+    runtime_version: "11.3.x-scala2.12"
+    node_type: "i3.xlarge"
+    autoscale:
+      min_workers: 2
+      max_workers: 8
+
+security:
+  # Encryption key for PAT token
+  # Generate on first run, then store in secrets
+  # Use: dbutils.secrets.get("snowflake", "encryption_key")
+  encryption_key: "STORE_IN_SECRETS"
+
+  # Secret scope configuration
+  secret_scope: "snowflake"
+  secret_keys:
+    - pat_token
+    - encryption_key
+    - account
+    - user
+
+loading:
+  # Load mode: "overwrite" or "append"
+  mode: "overwrite"
+
+  # Add metadata columns (_loaded_at, _source_system, _source_table)
+  add_metadata_columns: true
+
+  # Skip tables that fail to load and continue with others
+  skip_on_error: true
+
+  # Partition columns for large tables (optional)
+  # Example: ["date", "region"]
+  partition_columns: []
+
+discovery:
+  # Discover tables across all accessible databases
+  discover_all_databases: false
+
+  # Filter schemas by pattern (optional)
+  # Example: "PUBLIC" or "DATA_*"
+  schema_pattern: null
+
+  # Specific tables to load (optional, if empty loads all discovered)
+  # Example: ["CUSTOMERS", "ORDERS", "PRODUCTS"]
+  include_tables: []
+
+  # Tables to exclude from loading (optional)
+  # Example: ["TEMP_*", "STAGING_*"]
+  exclude_tables: []
+
+performance:
+  # Batch size for loading multiple tables
+  batch_size: 10
+
+  # Timeout for each table load (seconds)
+  timeout_seconds: 3600
+
+  # Enable Spark AQE (Adaptive Query Execution)
+  enable_aqe: true
+
+monitoring:
+  # Enable detailed logging
+  verbose_logging: true
+
+  # Send notifications on completion
+  notifications:
+    enabled: false
+    # Configure your notification method
+    # Example: email, slack, pagerduty
+    method: "email"
+    recipients: ["data-team@example.com"]
+
+  # Create audit table for load history
+  create_audit_table: true
+  audit_table: "snowflake_data.imported_tables._load_audit"
+
+scheduling:
+  # Job schedule (cron format)
+  # Example: "0 2 * * *" for daily at 2 AM
+  schedule: "0 2 * * *"
+
+  # Timezone for schedule
+  timezone: "UTC"
+
+  # Retry policy
+  retry:
+    max_attempts: 3
+    backoff_multiplier: 2
+    initial_delay_seconds: 60
+
+# Example Databricks Secret Setup Commands
+# ==========================================
+# databricks secrets create-scope --scope snowflake
+# databricks secrets put --scope snowflake --key pat_token
+# databricks secrets put --scope snowflake --key encryption_key
+# databricks secrets put --scope snowflake --key account --string-value "xy12345.us-east-1"
+# databricks secrets put --scope snowflake --key user --string-value "your_username"

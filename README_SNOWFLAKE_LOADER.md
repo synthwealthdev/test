@@ -1,6 +1,8 @@
 # Snowflake to Databricks Delta Lake Loader
 
-A comprehensive Databricks notebook solution for automatically discovering and loading Snowflake tables into Unity Catalog as Delta tables.
+## Overview
+
+A production-ready Databricks notebook package that dynamically loads Snowflake tables into Databricks Delta Lake using Unity Catalog. This solution leverages the Snowflake Snowpark package, cryptography for secure authentication, and Databricks Spark engine for efficient data processing.
 
 ## Features
 
